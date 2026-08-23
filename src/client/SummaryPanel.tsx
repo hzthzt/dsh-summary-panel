@@ -10,6 +10,18 @@ export type SummaryPanelProps = PropsRuntime<'shell.overlay'>
   & PropsLocale<typeof NS>
   & { controller: SummaryPanelController }
 
+const PERSISTENT_INTERACTION = [
+  'button',
+  'a',
+  'input',
+  'textarea',
+  'select',
+  '[role="button"]',
+  '[role="separator"]',
+  '[data-side]',
+  '[data-dsh-panel-host]',
+].join(',')
+
 export function SummaryPanel({ useSessions, renderSlot, controller, t }: SummaryPanelProps) {
   const sessionId = useSessions(state => state.current)
   const snapshot = useCallback(
@@ -33,7 +45,8 @@ export function SummaryPanel({ useSessions, renderSlot, controller, t }: Summary
       const target = event.target
       if (!(target instanceof Node) || panel.current?.contains(target)) return
       const toggle = target instanceof Element ? target.closest('[data-dsh-summary-toggle]') : null
-      if (toggle === null) close()
+      const persistent = target instanceof Element ? target.closest(PERSISTENT_INTERACTION) : null
+      if (toggle === null && persistent === null) close()
     }
     document.addEventListener('keydown', onKeyDown)
     document.addEventListener('pointerdown', onPointerDown)

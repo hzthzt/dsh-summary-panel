@@ -67,8 +67,10 @@ export function usePanelLayout(host: HTMLElement | null, sessionId: string, open
     update()
     const overlay = host.closest<HTMLElement>('[data-shell-overlay]')
     const frameElement = overlay?.parentElement
+    const detailsElement = overlay?.previousElementSibling
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update)
     if (frameElement !== null && frameElement !== undefined) observer?.observe(frameElement)
+    if (detailsElement !== null && detailsElement !== undefined) observer?.observe(detailsElement)
     window.addEventListener('resize', update)
     return () => {
       window.removeEventListener('resize', update)

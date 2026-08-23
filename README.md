@@ -78,6 +78,8 @@ Version `0.1.0` targets DeepSeek Harness `dsh-v0.1.1-rc.2` at commit `b150a551b8
 
 Popover placement assumes the baseline AppFrame order: `[data-shell-overlay]` follows the details column. The plugin uses its width to keep the popover to the left of open tool details, but never replaces `conversation`, `details`, or another single slot and never mutates the center column. If the DOM cannot be discovered or measured, it falls back to a right-aligned popover.
 
+When another shell plugin exposes a visible `[data-dsh-toggle-cluster]`, the summary button aligns immediately before that cluster; otherwise it stays in the native session-header utilities slot. Shell buttons and resize handles do not dismiss an open summary, while Escape, the summary toggle, mobile backdrop, and an ordinary click in non-interactive content retain their close behavior.
+
 ## Development
 
 Use Node.js 24 and `pnpm@11.7.0`:

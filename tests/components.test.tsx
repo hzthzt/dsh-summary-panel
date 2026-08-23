@@ -74,6 +74,21 @@ describe('public summary components', () => {
     fireEvent.click(button)
     expect(view.getByRole('button', { name: '关闭摘要' }).getAttribute('aria-expanded')).toBe('true')
   })
+
+  it('aligns with an available shell toggle cluster', () => {
+    const rect = (x: number, y: number, width: number, height: number): DOMRect => ({ x, y, width, height, top: y, right: x + width, bottom: y + height, left: x, toJSON: () => ({}) })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return this.hasAttribute('data-dsh-toggle-cluster') ? rect(200, 3, 60, 28) : rect(0, 0, 28, 28)
+    })
+    const controller = new SummaryPanelController(localStorage)
+    const props = { sessionId, controller, t } as unknown as SummaryToggleProps
+    const view = render(<><div data-dsh-toggle-cluster /><SummaryToggle {...props} /></>)
+    const button = view.getByRole('button', { name: '打开摘要' })
+
+    expect(button.style.position).toBe('fixed')
+    expect(button.style.left).toBe('168px')
+    expect(button.style.top).toBe('3px')
+  })
 })
 
 describe('OutputsSection', () => {
@@ -132,6 +147,43 @@ describe('SummaryPanel dismissal', () => {
     expect(view.getByLabelText('会话摘要')).toBeTruthy()
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(view.queryByLabelText('会话摘要')).toBeNull()
+  })
+
+  it('stays open while shell controls are clicked or resized', () => {
+    const controller = new SummaryPanelController(localStorage)
+    controller.open(sessionId)
+    const view = render(
+      <>
+        <button type="button">Toggle sidebar</button>
+        <div data-side="sidebar" />
+        <div data-testid="transcript" />
+        <SummaryPanel {...props(controller)} />
+      </>,
+    )
+
+    fireEvent.pointerDown(view.getByRole('button', { name: 'Toggle sidebar' }))
+    expect(view.getByLabelText('会话摘要')).toBeTruthy()
+    fireEvent.pointerDown(view.container.querySelector('[data-side="sidebar"]')!)
+    expect(view.getByLabelText('会话摘要')).toBeTruthy()
+    fireEvent.pointerDown(view.getByTestId('transcript'))
+    expect(view.queryByLabelText('会话摘要')).toBeNull()
+  })
+
+  it('observes the details column so horizontal resizing repositions the panel', () => {
+    const observed: Element[] = []
+    vi.stubGlobal('ResizeObserver', class {
+      observe(element: Element): void { observed.push(element) }
+      disconnect(): void {}
+    })
+    const controller = new SummaryPanelController(localStorage)
+    controller.open(sessionId)
+    const view = render(
+      <div data-frame><div /><main /><aside data-details /><div data-shell-overlay><SummaryPanel {...props(controller)} /></div></div>,
+    )
+    act(() => {})
+
+    expect(observed).toContain(view.container.querySelector('[data-frame]'))
+    expect(observed).toContain(view.container.querySelector('[data-details]'))
   })
 
   it('lets desktop content determine height up to the available viewport', () => {

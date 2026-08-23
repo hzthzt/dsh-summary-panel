@@ -10,6 +10,7 @@ export const styles = String.raw`
 .dsh-summary-toggle:hover,
 .dsh-summary-icon-button:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-hover); }
 .dsh-summary-toggle[aria-expanded='true'] { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-active); }
+.dsh-summary-toggle[data-toolbar-aligned] { border-radius: 50%; }
 .dsh-summary-toggle:focus-visible,
 .dsh-summary-icon-button:focus-visible,
 .dsh-summary-item:focus-visible,

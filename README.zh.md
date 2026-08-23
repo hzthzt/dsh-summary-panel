@@ -78,6 +78,8 @@ ctx.summaryPanel.toggle(sessionId)
 
 浮窗定位依赖该基线的 AppFrame 顺序：`[data-shell-overlay]` 位于 details 列之后。插件利用 details 宽度将浮窗放在已打开的工具详情栏左侧，但不替换 `conversation`、`details` 或其他单占用 slot，也不修改 center 列。DOM 无法识别或测量时，面板会回退为右对齐浮窗。
 
+其他 shell 插件提供可见的 `[data-dsh-toggle-cluster]` 时，摘要按钮会对齐在该工具簇之前；否则继续使用原生会话标题栏 utilities slot。点击 shell 按钮或拖动尺寸不会关闭摘要；Escape、摘要开关、移动端遮罩以及普通非交互内容区的外部点击仍会关闭。
+
 ## 开发
 
 使用 Node.js 24 和 `pnpm@11.7.0`：
